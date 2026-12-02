@@ -329,6 +329,15 @@ $('#pForm').addEventListener('submit', async e => {
   toast(isNew ? 'Profile published. Gary has already viewed it.' : 'Profile updated.');
   if (isNew) location.hash = 'deck';
 });
+$('#cForm').addEventListener('submit', async e => {
+  e.preventDefault(); const body = $('#cMsg').value.trim();
+  if (!body) { toast('Write a message first.'); $('#cMsg').focus(); return; }
+  const btn = e.submitter || $('#cForm button'); btn.disabled = true;
+  const { error } = await sb.from('messages').insert({ body: body.slice(0, 1000) });
+  btn.disabled = false; if (error) return oops('send your message', error);
+  $('#cMsg').value = ''; toast('Message sent. The Fitder team will see it soon.');
+});
+$('#footContact').addEventListener('click', e => { e.preventDefault(); if (!S.user) { location.href = 'privacy.html#contact'; return; } location.hash = 'me'; setTimeout(() => { const c = $('#contact'); if (c) c.scrollIntoView(); }, 50); });
 $('#signOut').addEventListener('click', async () => { await sb.auth.signOut(); location.hash = ''; });
 $('#delProfile').addEventListener('click', () => {
   if (!S.me) return toast('You do not have a profile yet.');

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitder Privacy</title>
+<style>
+@font-face{font-family:"Source Sans 3";font-style:normal;font-display:swap;font-weight:200 900;src:url(source-sans-3.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#0f1114);--card:light-dark(#ffffff,#1b1e23);--ink:light-dark(#191919,#ecebe8);--mute:light-dark(#5f5e5b,#a9a8a4);--line:light-dark(#dedad3,#2e3239);--blue:light-dark(#0b57d0,#8ab4f8);--onblue:light-dark(#ffffff,#0b1a33);--tint:light-dark(#e8f0fe,#1d2a42)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.topin{max-width:860px;margin:0 auto;padding:10px max(16px,3vw);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:7px;background:var(--blue);color:var(--onblue)}
+.logo svg{width:24px;height:24px}
+main{max-width:860px;margin:0 auto;padding:32px max(16px,3vw) 56px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.lede{font-size:19px;margin:0 0 6px;max-width:62ch}
+.meta{color:var(--mute);font-size:15px;margin:0 0 28px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:0 0 18px}
+.box.key{background:var(--tint);border-color:var(--blue)}
+h2{font-size:23px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+p{margin:0 0 10px;max-width:68ch}
+ul{margin:0 0 10px;padding-left:22px}
+li{margin-bottom:6px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--mute);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mute);font-weight:600}}
+.foot{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 32px}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <a class="logo" href="./"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="3" height="6" rx="1"/><rect x="4" y="6" width="3" height="12" rx="1"/><rect x="7" y="11" width="10" height="2"/><rect x="17" y="6" width="3" height="12" rx="1"/><rect x="20" y="9" width="3" height="6" rx="1"/></svg></i>Fitder</a>
+  <a href="./">Back to Fitder</a>
+</div></header>
+<main>
+  <h1>How Fitder handles your data</h1>
+  <p class="lede">Fitder keeps only what it needs to match Dukes at the gym. No ads, no trackers, no analytics, and we never sell or share your data.</p>
+  <p class="meta">Last updated December 1, 2026. Fitder is a student side project and is not affiliated with James Madison University.</p>
+
+  <div class="box key">
+    <h2>The short version</h2>
+    <ul>
+      <li>Your JMU email is used only to sign you in. Other members never see it.</li>
+      <li>Your profile is visible to signed-in JMU members. Everything you swipe is private to you.</li>
+      <li>Incident reports are anonymous to other members.</li>
+      <li>You can edit or delete your profile at any time.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>What we store and who can see it</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Data</th><th>Why</th><th>Who can see it</th></tr></thead>
+      <tbody>
+        <tr><td>JMU email</td><td data-l="Why">To send your sign-in code or link</td><td data-l="Who can see it">Only the Fitder admin. Never shown to members.</td></tr>
+        <tr><td>Your profile</td><td data-l="Why">So other members can find you</td><td data-l="Who can see it">Signed-in JMU members</td></tr>
+        <tr><td>Your swipes</td><td data-l="Why">To find mutual matches</td><td data-l="Who can see it">Only you. Nobody is told who passed on them or called them a nemesis.</td></tr>
+        <tr><td>Matches and invites</td><td data-l="Why">So matched members can plan a workout</td><td data-l="Who can see it">The two people in the match</td></tr>
+        <tr><td>Incident reports</td><td data-l="Why">The anonymous equipment board</td><td data-l="Who can see it">Members see the text, never the author</td></tr>
+        <tr><td>Endorsements</td><td data-l="Why">To count how many people agree with a report</td><td data-l="Who can see it">Only you see yours. Everyone sees the total.</td></tr>
+        <tr><td>Profile reports</td><td data-l="Why">To keep Fitder safe</td><td data-l="Who can see it">Only the Fitder admin. The reported person is not told who reported them.</td></tr>
+        <tr><td>Contact messages</td><td data-l="Why">So you can reach us</td><td data-l="Who can see it">Only the Fitder admin</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">Your browser also stores your sign-in session and your swipes on the fictional Fitder Original profiles. That stays on your device.</p>
+  </div>
+
+  <div class="box">
+    <h2>About the admin</h2>
+    <p>Fitder is run by a JMU student. The admin can access the database to keep Fitder running, fix problems and review safety reports. We only look at member data when we need to for one of those reasons.</p>
+  </div>
+
+  <div class="box">
+    <h2>Where your data lives</h2>
+    <ul>
+      <li><b>Supabase</b> runs the database and sign-in, in its US East (North Virginia) region.</li>
+      <li><b>Vercel</b> hosts the website.</li>
+    </ul>
+    <p>Both keep standard technical logs, such as IP addresses and timestamps, for security and reliability. The website loads nothing from other companies: no ad networks, no analytics, and our fonts and code are served from our own site.</p>
+  </div>
+
+  <div class="box">
+    <h2>How we protect it</h2>
+    <ul>
+      <li><b>JMU only.</b> The database itself refuses sign-ups from non-JMU email addresses.</li>
+      <li><b>No passwords.</b> You sign in with a one-time code or link, so there is no password to steal or reuse.</li>
+      <li><b>Row level security.</b> Database rules decide exactly which rows each member can read or change. For example, you can only edit your own profile, and you can never see who swiped on you.</li>
+      <li><b>Least privilege.</b> Signed-out visitors get no database access, and members get only the specific permissions the app needs.</li>
+      <li><b>Locked-down browser rules.</b> A Content Security Policy only lets the site run its own code and talk to its own database.</li>
+      <li><b>Encrypted connections.</b> Everything travels over HTTPS.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>Your choices</h2>
+    <ul>
+      <li><b>Edit</b> your profile anytime from the Me page.</li>
+      <li><b>Delete</b> your profile from the Me page. That removes your profile, your swipes and your matches right away.</li>
+      <li><b>Remove everything,</b> including your sign-in record, by sending a request through the contact form. We'll confirm when it's done.</li>
+      <li><b>Ask</b> what we store about you through the contact form, and we'll tell you.</li>
+    </ul>
+    <p>We keep your data until you delete it or Fitder shuts down. If Fitder shuts down, we'll delete the database.</p>
+  </div>
+
+  <div class="box" id="contact">
+    <h2>Contact us</h2>
+    <p>Signed-in members can use the contact form at the bottom of the <a href="./#me">Me page</a> for questions, privacy requests or to report a security problem. If you find a security issue, please tell us privately before sharing it publicly, and we'll fix it as fast as we can.</p>
+  </div>
+
+  <div class="box">
+    <h2>Changes</h2>
+    <p>If we change how Fitder handles your data, we'll update this page and the date at the top.</p>
+  </div>
+</main>
+<p class="foot">Fitder is a student side project and is not affiliated with James Madison University.</p>
+</body>
+</html>

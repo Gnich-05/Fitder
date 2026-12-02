@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fitder</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Source Sans 3";font-style:normal;font-display:swap;font-weight:200 900;src:url(source-sans-3.woff2) format("woff2")}
 /* VOICE deadpan corporate parody: a professional network, but every career fact is a gym habit
    IDEA the professional networking site, with swipe-to-spot hiring decisions
    PICTURE one big profile card in the centre with Would not spot, Nemesis and Would spot
@@ -252,7 +250,7 @@ body.out nav,body.out .search{display:none}
             <button class="linkbtn" type="button" id="lBack">Use a different email</button>
           </div>
           <p class="err" id="lErr" role="alert"></p>
-          <p class="fine">JMU emails only (@dukes.jmu.edu or @jmu.edu). No passwords. Your email is never shown to other members.</p>
+          <p class="fine">JMU emails only (@dukes.jmu.edu or @jmu.edu). No passwords. Your email is never shown to other members. <a href="privacy.html">How Fitder handles your data</a>.</p>
         </form>
       </div>
       <div class="demo" id="loginDemo" aria-hidden="true"></div>
@@ -331,18 +329,24 @@ body.out nav,body.out .search{display:none}
             <p class="meta" id="acctEmail"></p>
             <div class="dbtns" style="margin-top:0"><button class="btn o s" type="button" id="signOut">Sign out</button><button class="btn d s" type="button" id="delProfile">Delete my profile</button></div>
           </div>
+          <h2 class="sub" id="contact">Contact the Fitder team</h2>
+          <form class="box form" id="cForm">
+            <label class="f">Questions, feedback, a bug, or a privacy request<textarea id="cMsg" maxlength="1000" placeholder="Feature idea, something broken, or a request to delete your account..."></textarea></label>
+            <button class="btn s" type="submit" style="justify-self:start">Send message</button>
+            <p class="fine">Only the Fitder admin can read these. Read our <a href="privacy.html">privacy page</a>.</p>
+          </form>
         </div>
       </div>
     </div>
   </section>
 </main>
-<p class="foot">Fitder is a student side project and is not affiliated with James Madison University. Profiles marked Fitder Original are fictional.</p>
+<p class="foot">Fitder is a student side project and is not affiliated with James Madison University. Profiles marked Fitder Original are fictional.<br><a href="privacy.html">Privacy</a> &nbsp; <a href="#contact" id="footContact">Contact</a></p>
 
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" tabindex="-1"><div class="conf" id="conf"></div><button class="x" id="xBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="dlgBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
+<script src="supabase.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
