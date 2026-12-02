@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE deadpan corporate parody: a professional network, but every career fact is a gym habit
+   IDEA the professional networking site, with swipe-to-spot hiring decisions
+   PICTURE one big profile card in the centre with Would not spot, Nemesis and Would spot
+   COLOUR warm grey ground, white cards, corporate cobalt, green yes, red no, amber nemesis
+   TYPE Source Sans 3 throughout, 800 for names and titles
+   LAYOUT laptop: my profile rail, card deck, news rail; phone: card deck only, nav wraps under logo */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#0f1114);--card:light-dark(#ffffff,#1b1e23);--ink:light-dark(#191919,#ecebe8);--mute:light-dark(#5f5e5b,#a9a8a4);--line:light-dark(#dedad3,#2e3239);--blue:light-dark(#0b57d0,#8ab4f8);--onblue:light-dark(#ffffff,#0b1a33);--tint:light-dark(#e8f0fe,#1d2a42);--yes:light-dark(#05703f,#6fd39f);--no:light-dark(#b42318,#ff8f85);--nem:light-dark(#a14a00,#ffb366)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.topin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:6px max(16px,3vw)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:7px;background:var(--blue);color:var(--onblue)}
+.logo i svg{width:24px;height:24px}
+.search{flex:1;max-width:300px;display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:6px;padding:8px 12px;color:var(--mute);font-size:15px}
+nav{display:flex;margin-left:auto;gap:2px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:76px;padding:6px 8px 4px;color:var(--mute);text-decoration:none;font-size:13px;border-bottom:2px solid transparent;position:relative;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-color:var(--ink)}
+nav a svg{width:24px;height:24px}
+.pill{position:absolute;top:2px;right:calc(50% - 22px);background:var(--no);color:var(--card);border-radius:9px;font-size:12px;font-weight:700;padding:0 6px;line-height:18px}
+.pill:empty{display:none}
+@media(max-width:760px){.search{display:none}.topin{flex-wrap:wrap;gap:4px}nav{width:100%;margin:0;justify-content:space-between}nav a{min-width:0;flex:1;padding:4px 2px}}
+.wrap{max-width:1180px;margin:0 auto;padding:24px max(16px,3vw) 40px}
+.view{display:none}
+.view.on{display:block}
+.deckgrid{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:24px;align-items:start}
+@media(max-width:1020px){.deckgrid{grid-template-columns:minmax(0,1fr) 260px}.rail-l{display:none}}
+@media(max-width:720px){.deckgrid{grid-template-columns:minmax(0,1fr)}.rail-r{display:none}}
+.rail-l,.rail-r{position:sticky;top:92px;display:grid;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.center{max-width:560px;width:100%;margin:0 auto}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:14px;flex-wrap:wrap}
+.dhead h1,.ph h1{font-size:clamp(28px,3.2vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.dhead span{color:var(--mute);font-size:15px}
+.deck{position:relative;padding-bottom:14px}
+.ghost{position:absolute;left:14px;right:14px;bottom:6px;height:80px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ghost.g2{left:28px;right:28px;bottom:0;opacity:.6}
+.swipe{position:relative;z-index:2;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .24s ease,opacity .24s}
+.swipe.drag{transition:none;cursor:grabbing}
+.swipe.out-r{transform:translateX(130%) rotate(18deg)}
+.swipe.out-l{transform:translateX(-130%) rotate(-18deg)}
+.swipe.out-d{transform:translateY(60px) scale(.9);opacity:0}
+.stamp{position:absolute;top:104px;z-index:3;padding:4px 12px;border:4px solid;border-radius:8px;font-weight:800;font-size:24px;opacity:0;pointer-events:none;background:var(--card)}
+.stamp.y{left:20px;color:var(--yes);transform:rotate(-12deg)}
+.stamp.n{right:20px;color:var(--no);transform:rotate(12deg)}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ban{height:92px;background-color:hsl(var(--h) 52% 38%);background-image:repeating-linear-gradient(135deg,transparent 0 18px,rgba(255,255,255,.09) 18px 36px)}
+.pcb{padding:0 22px 20px}
+.av{width:112px;height:112px;border-radius:50%;border:4px solid var(--card);margin-top:-56px;display:block;background:var(--card)}
+.pc h2{font-size:28px;line-height:1.1;margin:8px 0 2px;letter-spacing:-.01em}
+.deg{font-weight:400;color:var(--mute);font-size:16px}
+.hl{margin:0 0 4px;font-size:17px}
+.meta{color:var(--mute);font-size:14px;margin:0}
+.opento{margin:14px 0 0;background:var(--tint);border-radius:8px;padding:10px 12px;font-size:15px}
+.compat{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.compat b{font-size:28px;color:var(--yes);line-height:1}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.sec h3{font-size:18px;margin:0 0 8px}
+.sec p{margin:0}
+.take{font-size:19px;font-style:italic}
+.exp{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.exp li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.lg{display:grid;place-items:center;width:40px;height:40px;border-radius:6px;background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue);font-weight:800}
+.exp b{display:block}
+.exp span{color:var(--mute);font-size:14px}
+.skills{list-style:none;margin:0;padding:0}
+.skills li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.skills li:last-child{border:0}
+.skills span{color:var(--mute);white-space:nowrap;font-size:14px}
+.flags{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:480px){.flags{grid-template-columns:minmax(0,1fr)}}
+.flags ul{margin:0;padding-left:18px}
+.flags h4{margin:0 0 4px;font-size:16px}
+.fg h4{color:var(--yes)}
+.fr h4{color:var(--no)}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.bdg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 12px 3px 5px;font-size:14px;font-weight:600}
+.acts{display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,4vw,28px);margin-top:18px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;font-size:14px;font-weight:700;padding:0}
+.act .c{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--card);border:2px solid currentColor;transition:transform .15s}
+.act:hover .c{transform:scale(1.08)}
+.act .c svg{width:28px;height:28px}
+.act.n{color:var(--no)}
+.act.y{color:var(--yes)}
+.act.m{color:var(--nem)}
+.act.u{color:var(--mute)}
+.act.u .c{width:48px;height:48px;margin-top:8px}
+.act.u .c svg{width:22px;height:22px}
+.hint{text-align:center;color:var(--mute);font-size:14px;margin:12px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--blue);background:var(--blue);color:var(--onblue);font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.o{background:transparent;color:var(--blue)}
+.btn.s{min-height:38px;padding:0 16px;font-size:14px}
+.btn.d{border-color:var(--no);color:var(--no);background:transparent}
+.mini .ban{height:56px}
+.mini .pcb{padding:0 16px 12px;text-align:center}
+.mini .av{width:76px;height:76px;margin:-38px auto 0}
+.mini h3{margin:6px 0 2px;font-size:18px}
+.stats{padding:0 16px 8px}
+.stat{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.stat span{color:var(--mute)}
+.cta{padding:18px;display:grid;gap:8px;justify-items:start}
+.cta h3{margin:0;font-size:18px}
+.news{padding:16px}
+.news h2{font-size:18px;margin:0 0 10px}
+.news ol{margin:0;padding-left:20px}
+.news li{margin-bottom:10px}
+.news li b{display:block;font-size:15px;line-height:1.3}
+.news span{color:var(--mute);font-size:13px}
+.ph{margin:0 0 18px}
+.ph p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.form{padding:20px;display:grid;gap:14px}
+.form h2{margin:0;font-size:20px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+input[type=text],select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+textarea{min-height:96px;resize:vertical}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px;cursor:pointer}
+.chip input:checked+span{background:var(--tint);border-color:var(--blue);color:var(--blue);font-weight:700}
+.chip input:focus-visible+span{outline:3px solid var(--blue)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.sticky{position:sticky;top:92px}
+.feed{display:grid;gap:12px}
+.post{padding:16px 18px;display:grid;gap:8px}
+.pmeta{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.tag{background:var(--tint);color:var(--blue);border-radius:4px;padding:2px 8px;font-weight:700;font-size:13px}
+.post p{margin:0;font-size:17px}
+.endorse{justify-self:start;background:none;border:1px solid var(--line);border-radius:99px;min-height:38px;padding:0 14px;cursor:pointer;font-size:14px;font-weight:700;color:var(--mute)}
+.endorse.on{color:var(--blue);border-color:var(--blue);background:var(--tint)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.who{display:flex;align-items:center;gap:10px}
+.who svg{width:42px;height:42px;flex:none}
+.who b{display:block}
+.who span{font-size:14px;color:var(--mute)}
+tr.me td{background:var(--tint)}
+.rank{font-weight:800;font-size:20px;width:60px}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 16px;text-align:right;width:auto}.stack td::before{content:attr(data-l);color:var(--mute);font-size:14px;font-weight:600;text-align:left}.stack .who{text-align:left}}
+.list{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:14px 16px}
+.avs{width:56px;height:56px;display:block}
+.row h3{margin:0;font-size:18px;line-height:1.2}
+.row p{margin:0;color:var(--mute);font-size:14px}
+.plan{grid-column:1/-1;background:var(--tint);border-radius:8px;padding:10px 12px;font-size:15px}
+.plan.nm{background:color-mix(in srgb,var(--nem) 14%,var(--card))}
+@media(max-width:520px){.row{grid-template-columns:48px minmax(0,1fr)}.avs{width:48px;height:48px}.row .btn{grid-column:1/-1;justify-self:start}}
+.sub{font-size:22px;margin:28px 0 10px;letter-spacing:-.01em}
+.emptyrow{padding:18px;color:var(--mute)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto}
+.ov[hidden]{display:none}
+.dlg{position:relative;background:var(--card);border-radius:14px;max-width:520px;width:100%;padding:28px 24px 24px;overflow:hidden}
+.dlg h2{font-size:clamp(24px,4vw,30px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 10px;text-wrap:balance}
+.dlg p{margin:6px 0}
+.kick{color:var(--blue);font-weight:700}
+.kick.nm{color:var(--nem)}
+.pair{display:flex;justify-content:center;margin:12px 0 8px}
+.pair svg{width:96px;height:96px;border:4px solid var(--card);border-radius:50%}
+.pair svg+svg{margin-left:-20px}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0}
+.dl dt{font-weight:700}
+.dl dd{margin:0}
+.dl ol{margin:0;padding-left:20px}
+.dbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--mute);border-radius:50%;display:grid;place-items:center;z-index:2}
+.x svg{width:22px;height:22px}
+.kpi{margin:10px 0}
+.kpi td{padding:8px 0;border-bottom:1px solid var(--line)}
+.kpi td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-40px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,var(--card) 0 16%,#2b2b2b 17% 27%,var(--c) 28%);animation:fall var(--d) linear var(--w) forwards}
+@keyframes fall{to{transform:translateY(700px) rotate(600deg)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;width:max-content;max-width:min(92vw,480px);font-size:15px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 32px}
+.empty{padding:36px 24px;text-align:center}
+.empty h2{margin:0 0 6px}
+.empty .dbtns{justify-content:center}
+@media(prefers-reduced-motion:reduce){.conf{display:none}.swipe,.act .c,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <a class="logo" href="#deck"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="3" height="6" rx="1"/><rect x="4" y="6" width="3" height="12" rx="1"/><rect x="7" y="11" width="10" height="2"/><rect x="17" y="6" width="3" height="12" rx="1"/><rect x="20" y="9" width="3" height="6" rx="1"/></svg></i>Fitder</a>
+  <div class="search" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search spotters, nemeses, equipment</div>
+  <nav aria-label="Main">
+    <a href="#deck"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Home</a>
+    <a href="#network"><span class="pill" id="netPill"></span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M1.5 20c.5-4 3.2-6.5 6.5-6.5s6 2.5 6.5 6.5zM15 20c-.2-2.3-1-4.2-2.2-5.4 1.2-.8 2.6-1.2 4.2-1.2 3 0 5 2.2 5.5 6.6z"/></svg>My Network</a>
+    <a href="#incidents"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 2h2v20H5zM8 3h11l-2.5 4L19 11H8z"/></svg>Incidents</a>
+    <a href="#leaderboard"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v3h4v2a5 5 0 01-5 5h-.3A5 5 0 0113 15.9V18h3v3H8v-3h3v-2.1A5 5 0 018.3 13H8a5 5 0 01-5-5V6h4zm-2 5a3 3 0 002 2.8V8zm14 0h-2v2.8A3 3 0 0019 8z"/></svg>Leaderboard</a>
+    <a href="#me"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c.8-5 4.4-7.5 9-7.5s8.2 2.5 9 7.5z"/></svg>Me</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="view" id="v-deck">
+    <div class="deckgrid">
+      <aside class="rail-l" id="railL"></aside>
+      <div class="center">
+        <div class="dhead"><h1>Recommended spotters for you</h1><span id="count"></span></div>
+        <div class="deck" id="deck"></div>
+        <div class="acts" id="acts">
+          <button class="act n" data-d="nope"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Would not spot</button>
+          <button class="act m" data-d="nemesis"><span class="c"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></span>Nemesis</button>
+          <button class="act y" data-d="spot"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>Would spot</button>
+          <button class="act u" data-d="undo"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></span>Rescind</button>
+        </div>
+        <p class="hint">Drag the card, or use your arrow keys: right to spot, left to pass, down for nemesis. U rescinds.</p>
+      </div>
+      <aside class="rail-r">
+        <div class="box news"><h2>Fitder News</h2><ol id="news"></ol></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-network">
+    <div class="ph"><h1>My Network</h1><p>Your professional spotting connections, pending joint ventures, and the people you have sworn to outlift.</p></div>
+    <h2 class="sub">Connections</h2>
+    <div class="list" id="netList"></div>
+    <h2 class="sub">Nemeses</h2>
+    <div class="list" id="nemList"></div>
+  </section>
+
+  <section class="view" id="v-incidents">
+    <div class="ph"><h1>Equipment Incident Reports</h1><p>Missed connections, but for equipment. Anonymous, professional, and deeply passive aggressive.</p></div>
+    <div class="two">
+      <form class="box form sticky" id="iForm">
+        <h2>File a report</h2>
+        <label class="f">Equipment involved<select id="iEq"></select></label>
+        <label class="f">When it happened<input type="text" id="iWhen" placeholder="Tuesday, around 3 PM" maxlength="60"></label>
+        <label class="f">Your statement<textarea id="iMsg" placeholder="To whoever left 6 plates on the leg press..." maxlength="400"></textarea></label>
+        <button class="btn" type="submit">Submit report</button>
+      </form>
+      <div class="feed" id="feed"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-leaderboard">
+    <div class="ph"><h1 id="lbTitle">Clout leaderboard</h1><p>Clout score is 100 points per badge plus one per endorsement. It is not audited.</p></div>
+    <div class="box tbl"><table class="stack"><thead><tr><th>Rank</th><th>Member</th><th class="num">Badges</th><th class="num">Endorsements</th><th class="num">Clout score</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-me">
+    <div class="ph"><h1>Your Fitder profile</h1><p>Build your own profile, or add a friend so they show up in the swipe deck.</p></div>
+    <div class="two">
+      <form class="box form" id="pForm">
+        <fieldset><legend>This profile is for</legend><div class="seg">
+          <label class="chip"><input type="radio" name="mode" value="me" checked><span>Me</span></label>
+          <label class="chip"><input type="radio" name="mode" value="friend"><span>A friend (adds to swipe deck)</span></label>
+        </div></fieldset>
+        <label class="f">Full name<input type="text" id="fName" maxlength="40" placeholder="Garrett Nicholson"></label>
+        <label class="f">Headline<input type="text" id="fHead" maxlength="80" placeholder="Senior Associate of Pulling Things Off the Floor"></label>
+        <label class="f">Gym (your company)<input type="text" id="fCo" maxlength="50" placeholder="UREC"></label>
+        <label class="f">Open to<select id="fOpen"></select></label>
+        <label class="f">Training split<select id="fSplit"></select></label>
+        <label class="f">Most controversial gym take<textarea id="fTake" maxlength="160" placeholder="Rest days are a scam invented by Big Couch."></textarea></label>
+        <fieldset><legend>Green flags</legend><div class="chips" id="fGreen"></div></fieldset>
+        <fieldset><legend>Red flags (be honest)</legend><div class="chips" id="fRed"></div></fieldset>
+        <fieldset><legend>Badges you have earned</legend><div class="chips" id="fBadges"></div></fieldset>
+        <button class="btn" type="submit" id="fSave">Publish my profile</button>
+      </form>
+      <div>
+        <div class="sticky" style="position:static">
+          <h2 class="sub" style="margin-top:0">Live preview</h2>
+          <div id="preview"></div>
+          <h2 class="sub">Profiles you created</h2>
+          <div class="list" id="myList"></div>
+          <p style="margin-top:20px"><button class="btn d s" type="button" id="resetAll">Reset all Fitder data</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<p class="foot">Fitder MVP. Every built-in profile is fictional. Your swipes, profiles and reports are saved only in this browser.</p>
+
+<div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" tabindex="-1"><div class="conf" id="conf"></div><button class="x" id="xBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="dlgBody"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('fitder.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('fitder.'+k,JSON.stringify(v))}catch(e){}},clear(){try{Object.keys(localStorage).filter(k=>k.startsWith('fitder.')).forEach(k=>localStorage.removeItem(k))}catch(e){}}};
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const seeded=s=>{let x=hash(s)%2147483646+1;return()=>(x=x*16807%2147483647)/2147483647};
+const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const CAST=[
+{id:'chad',name:'Chad Brockington',headline:'Chief Curl Officer | Thought Leader in Bicep Peak Synergy',company:'Iron Paradise Fitness',loc:'Squat rack 2',open:'Spotting',split:'Arms, arms, arms',take:'Legs are a social construct.',exp:[['Chief Curl Officer','Iron Paradise Fitness','2019 to present'],['Mirror Operations Intern','Planet of Gains','2017 to 2019']],skills:[['Curling in the squat rack',99],['Mirror strategy',64],['Leg day avoidance',41]],green:['Brings chalk to share'],red:['Curls in the squat rack','20-minute mirror check'],badges:['Grunts Audibly','Mirror Strategist'],like:.9,hue:205},
+{id:'brenda',name:'Brenda Okafor',headline:'VP of Leg Day Operations',company:'Quadzilla Holdings',loc:'Hack squat',open:'Accountability partner',split:'Legs, legs, more legs',take:'I have never skipped leg day. I have skipped weddings.',exp:[['VP of Leg Day Operations','Quadzilla Holdings','2018 to present'],['Junior Lunge Associate','Walking Lunge Partners','2015 to 2018']],skills:[['Making you do walking lunges',88],['Hamstring stakeholder management',52]],green:['Re-racks weights','Wipes the bench'],red:['Will make you lunge across the parking lot'],badges:['Survived Leg Day','Re-Rack Royalty','First One Here'],like:.45,hue:350},
+{id:'kyle',name:'Kyle "Spreadsheet" Nguyen',nick:'Kyle',headline:'Senior Progressive Overload Analyst',company:'Pivot Table Strength Co.',loc:'Bench 4, laptop open',open:'Accountability partner',split:'Push / Pull / Legs',take:'If it is not logged, it did not happen.',exp:[['Senior Progressive Overload Analyst','Pivot Table Strength Co.','2021 to present'],['Rep Counting Contractor','Freelance','2019 to 2021']],skills:[['Excel',97],['Estimating RPE to two decimals',61],['Unsolicited quarterly reports',33]],green:['Asks before working in','Re-racks weights'],red:['Sends you a quarterly report on your form'],badges:['Re-Rack Royalty'],like:.7,hue:160},
+{id:'gary',name:'Gary Mulvaney',headline:'Retired | Treadmill Incline Consultant (15%, 3.0 mph)',company:'Self-employed',loc:'Treadmill 1, since 1998',open:'Walking buddy',split:'Incline walk with a newspaper',take:'Back in my day we did not have creatine. We had raw eggs and spite.',exp:[['Treadmill Incline Consultant','Self-employed','1998 to present'],['Regional Sales Manager','A company he will describe for 40 minutes','1971 to 1998']],skills:[['Knowing everyone by name',120],['Incline walking',87],['Weather small talk',76]],green:['Knows everyone by name','Wipes the bench'],red:['Will tell you about 1987'],badges:['First One Here','Spotted 5 Strangers'],like:.95,hue:35},
+{id:'priya',name:'Priya Raman',headline:'Head of Cardio Stakeholder Relations',company:'StairMaster Collective',loc:'Stair machine, level 14',open:'Walking buddy',split:'Cardio only, emotionally',take:'The stair machine is a personality, and I have it.',exp:[['Head of Cardio Stakeholder Relations','StairMaster Collective','2020 to present']],skills:[['Stair climbing',91],['Zero eye contact mid-set',58]],green:['Wipes the bench','Knows when to stop talking'],red:['Will out-climb you and say nothing'],badges:['First One Here'],like:.55,hue:280},
+{id:'tanner',name:'Tanner Hollis',headline:'Founder and CEO, Pre-Workout Enthusiasm LLC',company:'Pre-Workout Enthusiasm LLC',loc:'Water fountain, vibrating',open:'Spotting',split:'Bro split (chest every Monday)',take:'Pre-workout is a beverage and also a personality.',exp:[['Founder and CEO','Pre-Workout Enthusiasm LLC','2022 to present'],['Brand Ambassador','A supplement company that no longer exists','2021 to 2022']],skills:[['Hype',95],['Shaker bottle percussion',71],['Sitting still',1]],green:['Spots without touching the bar'],red:['Talks during your set'],badges:['Pre-Workout Dependent','Grunts Audibly'],like:.85,hue:20},
+{id:'marisol',name:'Marisol Vega',headline:'Principal Powerlifting Engineer | 4-plate deadlift',company:'Deadlift Dynamics',loc:'Platform 1, in a chalk cloud',open:'Spotting',split:'Squat, bench, deadlift, repeat',take:'Seeking someone to load my plates. Will not reciprocate.',exp:[['Principal Powerlifting Engineer','Deadlift Dynamics','2016 to present']],skills:[['Deadlift',140],['Correct but unsolicited form tips',72]],green:['Brings chalk to share','Spots without touching the bar'],red:['Critiques your hip hinge from across the room'],badges:['Grunts Audibly','Re-Rack Royalty','Survived Leg Day'],like:.4,hue:0},
+{id:'derek',name:'Derek Whitfield',headline:'Fitness Influencer (0 followers) | Tripod Placement Specialist',company:'Content Creation (self-funded)',loc:'Wherever the lighting is best',open:'Someone to hold the phone',split:'Whatever looks good on camera',take:'If you did not post it, you did not lift it.',exp:[['Tripod Placement Specialist','Content Creation','2023 to present']],skills:[['Tripod placement',84],['Ring light logistics',47],['Lifting',3]],green:['Asks before working in'],red:['Films everyone in the background'],badges:['Mirror Strategist'],like:.8,hue:190},
+{id:'linda',name:'Linda Park',headline:'Regional Director of Zumba',company:'Hip Hop Cardio Partners',loc:'Studio B',open:'Walking buddy',split:'Dance cardio, 6 days a week',take:'Rhythm is a form of cardio and most of you are out of shape.',exp:[['Regional Director of Zumba','Hip Hop Cardio Partners','2012 to present']],skills:[['Choreography',78],['Motivational yelling',69]],green:['Knows everyone by name'],red:['Will recruit you to the 6 AM class'],badges:['First One Here','Spotted 5 Strangers'],like:.75,hue:320},
+{id:'steve',name:'Big Steve',nick:'Big Steve',headline:'Unemployed | Lives here, possibly',company:'The Gym (unofficially)',loc:'Everywhere at once',open:'Spotting anyone, anytime',split:'Yes',take:'I have never been seen leaving the gym and I never will be.',exp:[['Resident','The Gym','Since before the gym opened']],skills:[['Spotting strangers',500],['Being here',365]],green:['Spots without touching the bar','Re-racks weights'],red:['Has never been seen leaving'],badges:['Spotted 5 Strangers','First One Here','Re-Rack Royalty','Survived Leg Day','Grunts Audibly'],like:.98,hue:120},
+{id:'hunter',name:'Hunter Lowe',headline:'Takedown Pipeline Manager | Club Wrestling',company:'The Wrestling Room',loc:'Mat 2, drilling',open:'Accountability partner',split:'Practice, then more practice',take:'A singlet is business casual.',exp:[['Takedown Pipeline Manager','The Wrestling Room','2022 to present']],skills:[['Hand fighting',83],['Mat cleaning compliance',64]],green:['Spots without touching the bar'],red:['Will shoot a double-leg if startled'],badges:['Survived Leg Day','Cardio Hater'],like:.65,hue:230},
+{id:'ashley',name:'Ashley Brooks',headline:'Director of Hot Girl Walks',company:'Walk and Talk Inc.',loc:'The loop around campus',open:'Walking buddy',split:'Walks, with commentary',take:'A walk is a workout and I will not be taking questions.',exp:[['Director of Hot Girl Walks','Walk and Talk Inc.','2021 to present']],skills:[['Podcast curation',88],['Iced coffee logistics',80]],green:['Always on time'],red:['Will narrate the entire group chat drama'],badges:['First One Here'],like:.6,hue:300},
+{id:'stretch',name:'Dr. Phil Stretchman',nick:'Dr. Stretchman',headline:'Mobility Evangelist | 70 min stretching, 5 min lifting',company:'Foam Roll Ventures',loc:'The entire mat area',open:'Accountability partner',split:'Stretching, mostly',take:'You are not tight. You are emotionally guarded.',exp:[['Mobility Evangelist','Foam Roll Ventures','2018 to present']],skills:[['Foam rolling',93],['Occupying floor space',90]],green:['Knows when to stop talking'],red:['Blocks the stretching area for an hour'],badges:['Cardio Hater'],like:.5,hue:95}
+];
+const OPEN=['Spotting','Walking buddy','Accountability partner','A worthy nemesis'];
+const SPLITS=['Push / Pull / Legs','Bro split (chest every Monday)','Arms, arms, arms','Full body, 3 days a week','Cardio only, emotionally','Whatever the vibes say'];
+const GREEN=['Re-racks weights','Wipes the bench','Brings chalk to share','Asks before working in','Spots without touching the bar','Knows when to stop talking'];
+const RED=['Curls in the squat rack','20-minute mirror check','Talks during your set','Films everyone in the background','Leaves plates on the leg press','Grunts at a 15 lb dumbbell'];
+const BADGES=['Survived Leg Day','Grunts Audibly','Spotted 5 Strangers','First One Here','Pre-Workout Dependent','Re-Rack Royalty','Cardio Hater','Mirror Strategist'];
+const EQUIP=['Squat rack','Bench','Leg press','Dumbbells','Cable machine','Treadmill','Stair machine','Barbell','Locker room','Water fountain','Other'];
+const JOKES=['you both skip legs','you both think rest days are a myth','you both own the same gym shorts','you both pretend to read the whiteboard workout','you both hate the cable machine line','you both drink pre-workout at 9 PM','you both say "last set" four times'];
+const ENDS=['Showing up','Re-racking (allegedly)','Not curling in the squat rack','Strong eye contact between sets','Cardio (we think)','Leadership in the warm-up area'];
+const NEWS=[['Local man discovers he has legs','12,408 readers'],['Squat rack curling hits record high','8,921 readers'],['Gary named Treadmill Employee of the Month, again','5,330 readers'],['Opinion: rest days are a myth','3,101 readers'],['Pre-workout shortage sparks panic at water fountain','2,744 readers'],['Study: 9 in 10 people say "last set" and keep going','1,980 readers']];
+const PLAN={ex:['400 calf raises','a 2-hour bicep summit','synchronized lat pulldowns','one heavy set of hip thrusts, then a debrief','farmer\'s carries to the parking lot and back','100 burpees and 1 apology','a silent 45-minute stair machine session','leg day (non-negotiable)','walking lunges across the entire campus','competitive foam rolling'],
+time:['Tuesday, 5:47 AM','Saturday, 11:58 PM','Wednesday, 4:20 AM sharp','Sunday, during the game','Thursday, 6:03 AM (do not be late)','Monday, 7:00 AM (International Chest Day)'],
+loc:['Squat rack 3 (the good one)','The corner with the broken cable machine','Treadmill row, beside Gary','The stretching mats (displacing Dr. Stretchman)','The parking lot, weather permitting','Whichever bench has the fewest sweat outlines'],
+dress:['Business casual (stringer tank and slacks)','Matching sets mandatory','Wrestling singlet','Full suit, no exceptions','Whatever you slept in']};
+const SEED=[
+{id:'p1',eq:'Leg press',when:'Tuesday, 3 PM',msg:'To whoever left 6 plates on the leg press: we need to talk. I am not mad. I am disappointed, and also I could not move it.',n:41},
+{id:'p2',eq:'Squat rack',when:'Monday, 5 PM',msg:'To the man doing curls in the squat rack during peak hours: I saw you. HR has been notified.',n:88},
+{id:'p3',eq:'Dumbbells',when:'Since September',msg:'To the 25 lb dumbbell that has been missing since September: come home. No questions asked.',n:63},
+{id:'p4',eq:'Treadmill',when:'Every morning',msg:'Whoever keeps setting the treadmill to 15% incline and walking away: Gary, we know it is you.',n:29},
+{id:'p5',eq:'Bench',when:'Thursday, 7 PM',msg:'To the person who "wiped down" the bench with their own sweaty towel: that is redistribution, not cleaning.',n:52},
+{id:'p6',eq:'Barbell',when:'Saturday, noon',msg:'To the guy who said "all you, bro" while lifting 80% of the weight: it was not all me. Thank you though.',n:47}];
+
+const S={custom:LS.get('custom',[]),meId:LS.get('meId',null),dec:LS.get('dec',{}),hist:LS.get('hist',[]),matches:LS.get('matches',[]),posts:LS.get('posts',null)||SEED.map(p=>({...p})),endorsed:LS.get('endorsed',{})};
+const save=()=>{LS.set('custom',S.custom);LS.set('meId',S.meId);LS.set('dec',S.dec);LS.set('hist',S.hist);LS.set('matches',S.matches);LS.set('posts',S.posts);LS.set('endorsed',S.endorsed)};
+const me=()=>S.custom.find(p=>p.id===S.meId);
+const all=()=>CAST.concat(S.custom);
+const byId=id=>all().find(p=>p.id===id);
+const first=p=>p.nick||p.name.split(' ')[0];
+const deckList=()=>S.custom.filter(p=>p.id!==S.meId).concat(CAST).filter(p=>!S.dec[p.id]);
+const YOU={id:'you',name:'You',hue:212};
+
+const MEDAL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 1h4l1 6-3 1zM17 1h-4l-1 6 3 1z" fill="var(--blue)"/><circle cx="12" cy="15" r="7.5" fill="var(--nem)"/><path d="M12 10.5l1.4 2.9 3.1.4-2.3 2.1.6 3.1-2.8-1.6-2.8 1.6.6-3.1-2.3-2.1 3.1-.4z" fill="var(--card)"/></svg>';
+const av=(p,cls='av')=>{const ini=p.name.replace(/".*?"/g,'').replace(/^Dr\.\s*/,'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();const h=p.hue??hash(p.id)%360;return `<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="${esc(p.name)}"><circle cx="50" cy="50" r="50" fill="hsl(${h} 50% 30%)"/><circle cx="50" cy="50" r="41" fill="hsl(${h} 52% 40%)"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="800" font-size="38" fill="#fff">${esc(ini)}</text></svg>`};
+const compat=p=>{const m=me();const r=seeded(p.id+(m?m.id:''));const pct=Math.min(99,Math.floor(51+r()*48));let joke=pick(JOKES,r);if(m&&m.split===p.split)joke='you both do '+p.split.toLowerCase();return{pct,joke}};
+const lis=a=>a&&a.length?a.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>None disclosed</li>';
+
+function card(p){const c=compat(p);const exp=p.exp||[[p.headline.split('|')[0].trim(),p.company,'Present']];
+return `<article class="pc" style="--h:${Number(p.hue)||0}"><div class="ban"></div><div class="pcb">${av(p)}
+<h2>${esc(p.name)} <span class="deg">${p.custom?'(custom)':'2nd'}</span></h2>
+<p class="hl">${esc(p.headline)}</p><p class="meta">${esc(p.company)}, ${esc(p.loc)}</p>
+<p class="opento"><b>Open to:</b> ${esc(p.open)}</p>
+<div class="compat"><b>${c.pct}%</b><span>match: ${esc(c.joke)}</span></div>
+<div class="sec"><h3>Most controversial gym take</h3><p class="take">"${esc(p.take)}"</p></div>
+<div class="sec"><h3>Experience</h3><ul class="exp">${exp.map(e=>`<li><span class="lg">${esc(String(e[1])[0]||'?')}</span><div><b>${esc(e[0])}</b><span>${esc(e[1])}, ${esc(e[2])}</span></div></li>`).join('')}</ul></div>
+<div class="sec"><h3>Training split</h3><p>${esc(p.split)}</p></div>
+<div class="sec"><h3>Skills and endorsements</h3><ul class="skills">${p.skills.map(s=>`<li>${esc(s[0])}<span>${s[1]>99?'99+':s[1]} endorsements</span></li>`).join('')}</ul></div>
+<div class="sec flags"><div class="fg"><h4>Green flags</h4><ul>${lis(p.green)}</ul></div><div class="fr"><h4>Red flags</h4><ul>${lis(p.red)}</ul></div></div>
+<div class="sec"><h3>Badges</h3><div class="badges">${p.badges.length?p.badges.map(b=>`<span class="bdg">${MEDAL}${esc(b)}</span>`).join(''):'<span class="meta">No badges yet. Keep grinding.</span>'}</div></div>
+</div></article>`}
+
+/* toast */
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+
+/* modal */
+const ov=$('#ov');let lastFocus=null,ctx=null;
+const confetti=()=>{const cols=['#d62f2f','#2a5bd7','#e8b923','#2e9e5b','#222'];let h='';for(let i=0;i<28;i++){h+=`<i style="left:${Math.random()*100}%;--s:${14+Math.random()*26}px;--c:${pick(cols)};--d:${1.6+Math.random()*1.6}s;--w:${Math.random()*.6}s"></i>`}return h};
+function openModal(html,conf){$('#dlgBody').innerHTML=html;$('#conf').innerHTML=conf&&!reduce?confetti():'';lastFocus=document.activeElement;ov.hidden=false;$('#dlg').focus()}
+function closeModal(){ov.hidden=true;ctx=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+const pairHTML=p=>`<div class="pair">${av(me()||YOU,'')}${av(p,'')}</div>`;
+const genPlan=()=>({ex:pick(PLAN.ex),time:pick(PLAN.time),loc:pick(PLAN.loc),dress:pick(PLAN.dress)});
+function partyHTML(p){return `<p class="kick">New connection</p><h2>Congratulations! You and ${esc(first(p))} are now connected.</h2>${pairHTML(p)}<p>${esc(first(p))} has endorsed you for <b>${esc(pick(ENDS))}</b>.</p><p class="meta">You are now ${esc(first(p))}'s ${pick(['3rd','47th','only','favorite (unconfirmed)'])} spotter this quarter.</p><div class="dbtns"><button class="btn" data-act="msg">Send a professional message</button><button class="btn o" data-act="close">Keep swiping</button></div>`}
+function planHTML(p,m){const l=m.plan;return `<p class="kick">Meeting invite</p><h2>Joint Venture: ${esc(first(p))} and You</h2>${pairHTML(p)}<dl class="dl"><dt>When</dt><dd>${esc(l.time)}</dd><dt>Where</dt><dd>${esc(l.loc)}</dd><dt>Workout</dt><dd>${esc(l.ex)}</dd><dt>Dress code</dt><dd>${esc(l.dress)}</dd><dt>Agenda</dt><dd><ol><li>Icebreaker (one silent nod)</li><li>Warm-up (optional, per Legal)</li><li>The workout</li><li>Synergy</li><li>Q&amp;A in the parking lot</li></ol></dd></dl><div class="dbtns"><button class="btn" data-act="accept">Accept invite</button><button class="btn o" data-act="repropose">Propose new time</button></div>`}
+function nemHTML(p){const r=seeded('nem'+p.id);return `<p class="kick nm">Hostile takeover</p><h2>${esc(first(p))} is now your official gym nemesis.</h2>${pairHTML(p)}<table class="kpi"><tr><td>Bench time overlap</td><td>${Math.floor(60+r()*39)}%</td></tr><tr><td>Times they took "your" squat rack</td><td>${Math.floor(3+r()*30)}</td></tr><tr><td>Their wipe-down compliance</td><td>${Math.floor(r()*40)}%</td></tr><tr><td>Projected rivalry length</td><td>FY2027 and beyond</td></tr></table><p class="meta">A copy of this notice has been sent to nobody. Glare accordingly.</p><div class="dbtns"><button class="btn" data-act="close">Proceed with rivalry</button></div>`}
+$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+if(a==='close')closeModal();
+else if(a==='msg'){toast(pick([`Message sent: "Per my last set, are you still using this bench?"`,`Message sent: "Circling back on that deadlift. Any updates?"`,`Message sent: "Let us take this offline. Parking lot, 6 AM."`]));closeModal()}
+else if(a==='accept'){toast('Invite accepted. Calendar blocked. No take-backs.');closeModal()}
+else if(a==='repropose'&&ctx){ctx.m.plan=genPlan();save();renderNetwork();openModal(planHTML(ctx.p,ctx.m))}
+else if(a==='reset'){LS.clear();location.hash='deck';location.reload()}});
+$('#xBtn').addEventListener('click',closeModal);
+ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
+
+/* deck */
+let busy=false;
+function renderDeck(){const list=deckList();const d=$('#deck');$('#count').textContent=list.length?`${list.length} candidate${list.length===1?'':'s'} in your pipeline`:'';$('#acts').style.visibility=list.length?'visible':'hidden';
+if(!list.length){d.innerHTML=`<div class="pc empty"><h2>Your pipeline is empty.</h2><p class="meta">You have reviewed every candidate at this gym. Consider networking in person (terrifying).</p><div class="dbtns"><button class="btn" data-restart>Start over</button><a class="btn o" href="#me">Add a friend</a></div></div>`;return}
+d.innerHTML=`<div class="ghost g2"></div><div class="ghost"></div><div class="swipe" id="top"><span class="stamp y">WOULD SPOT</span><span class="stamp n">PASS</span>${card(list[0])}</div>`;bindDrag($('#top'))}
+$('#deck').addEventListener('click',e=>{if(e.target.closest('[data-restart]')){S.dec={};S.hist=[];S.matches=[];save();renderAll();toast('Pipeline restored. Everyone deserves a second spot.')}});
+function bindDrag(el){let sx=0,sy=0,dx=0,on=false,hz=false,pid=null;const ys=el.querySelector('.stamp.y'),ns=el.querySelector('.stamp.n');
+el.addEventListener('pointerdown',e=>{if(e.button!==0||busy)return;sx=e.clientX;sy=e.clientY;dx=0;on=true;hz=false;pid=e.pointerId});
+el.addEventListener('pointermove',e=>{if(!on||e.pointerId!==pid)return;const mx=e.clientX-sx,my=e.clientY-sy;
+if(!hz){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){hz=true;try{el.setPointerCapture(pid)}catch(_){}el.classList.add('drag')}else if(Math.abs(my)>10){on=false;return}else return}
+dx=mx;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;ys.style.opacity=Math.max(0,Math.min(1,dx/100));ns.style.opacity=Math.max(0,Math.min(1,-dx/100))});
+const end=()=>{if(!on)return;on=false;if(!hz)return;el.classList.remove('drag');if(dx>110)decide('spot');else if(dx<-110)decide('nope');else{el.style.transform='';ys.style.opacity=0;ns.style.opacity=0}};
+el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+function decide(kind){if(busy)return;if(kind==='undo')return undo();const p=deckList()[0];if(!p)return;busy=true;const c=$('#top');const cls={spot:'out-r',nope:'out-l',nemesis:'out-d'}[kind];
+const done=()=>{busy=false;commit(p,kind)};if(c&&!reduce){c.classList.remove('drag');c.style.transform='';c.classList.add(cls);setTimeout(done,240)}else done()}
+function commit(p,kind){S.dec[p.id]=kind;S.hist.push(p.id);
+if(kind==='spot'){if(Math.random()<(p.like??.75)){const m={id:p.id,type:Math.random()<.5?'party':'date',plan:genPlan(),at:Date.now()};S.matches.unshift(m);save();renderAll();ctx={p,m};m.type==='party'?openModal(partyHTML(p),true):openModal(planHTML(p,m));return}
+toast(`Application received. ${first(p)} will get back to you in 6 to 8 business days.`)}
+else if(kind==='nope')toast(pick(['Rejection letter sent.','Thank you for your interest. We are moving forward with other spotters.','Candidate archived. HR will not be in touch.']));
+else if(kind==='nemesis'){save();renderAll();openModal(nemHTML(p));return}
+save();renderAll()}
+function undo(){const id=S.hist.pop();if(!id){toast('Nothing to rescind. Your record is spotless.');return}delete S.dec[id];S.matches=S.matches.filter(m=>m.id!==id);save();renderAll();toast('Decision rescinded. Legal has been notified.')}
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)decide(b.dataset.d)});
+
+/* rails */
+function renderSide(){const m=me();const v=Object.values(S.dec);const spots=v.filter(x=>x==='spot').length;const nem=v.filter(x=>x==='nemesis').length;
+$('#railL').innerHTML=m?`<div class="pc mini" style="--h:${Number(m.hue)||0}"><div class="ban"></div><div class="pcb">${av(m)}<h3>${esc(m.name)}</h3><p class="meta">${esc(m.headline)}</p></div><div class="stats"><div class="stat"><span>Profile views</span><b>3 (all Gary)</b></div><div class="stat"><span>Spot rate</span><b>${v.length?Math.round(spots/v.length*100):0}%</b></div><div class="stat"><span>Connections</span><b>${S.matches.length}</b></div><div class="stat"><span>Nemeses</span><b>${nem}</b></div></div></div>`
+:`<div class="box cta"><h3>You do not have a profile yet</h3><p class="meta">Spotters cannot find you. Your gym presence is purely physical.</p><a class="btn s" href="#me">Create profile</a></div>`;
+const n=S.matches.length+nem;$('#netPill').textContent=n?String(n):''}
+$('#news').innerHTML=NEWS.map(n=>`<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('');
+
+/* network */
+function renderNetwork(){const ms=S.matches.map(m=>({m,p:byId(m.id)})).filter(x=>x.p);
+$('#netList').innerHTML=ms.length?ms.map(({m,p})=>`<div class="box row">${av(p,'avs')}<div><h3>${esc(p.name)}</h3><p>${esc(p.headline)}</p></div><button class="btn s ${m.type==='date'?'o':''}" data-sched="${esc(p.id)}">${m.type==='date'?'View invite':'Schedule workout'}</button>${m.type==='date'?`<div class="plan"><b>${esc(m.plan.time)}:</b> ${esc(m.plan.ex)}, ${esc(m.plan.loc)}</div>`:''}</div>`).join(''):`<div class="box emptyrow">No connections yet. Swipe right on someone. Big Steve says yes to everyone.</div>`;
+const ns=Object.entries(S.dec).filter(([,v])=>v==='nemesis').map(([id])=>byId(id)).filter(Boolean);
+$('#nemList').innerHTML=ns.length?ns.map(p=>`<div class="box row">${av(p,'avs')}<div><h3>${esc(p.name)}</h3><p>${esc(p.headline)}</p></div><button class="btn s d" data-forgive="${esc(p.id)}">Forgive</button><div class="plan nm"><b>Rivalry status:</b> active. Known offense: ${esc((p.red&&p.red[0])||'existing')}.</div></div>`).join(''):`<div class="box emptyrow">No nemeses yet. A champion needs a rival.</div>`}
+$('#v-network').addEventListener('click',e=>{const s=e.target.closest('[data-sched]'),f=e.target.closest('[data-forgive]');
+if(s){const m=S.matches.find(x=>x.id===s.dataset.sched),p=byId(s.dataset.sched);if(!m||!p)return;m.type='date';save();renderNetwork();ctx={p,m};openModal(planHTML(p,m))}
+if(f){const id=f.dataset.forgive;delete S.dec[id];S.hist=S.hist.filter(x=>x!==id);save();renderAll();toast('Rivalry dissolved. They are back in your pipeline.')}});
+
+/* incidents */
+$('#iEq').innerHTML=EQUIP.map(x=>`<option>${esc(x)}</option>`).join('');
+function renderIncidents(){$('#feed').innerHTML=S.posts.map(x=>{const on=!!S.endorsed[x.id];return `<article class="box post"><div class="pmeta"><span class="tag">${esc(x.eq)}</span><span>${esc(x.when)}</span><span>Anonymous member</span></div><p>${esc(x.msg)}</p><button class="endorse ${on?'on':''}" data-end="${esc(x.id)}" aria-pressed="${on}">${on?'Endorsed':'Endorse'} (${Number(x.n)+(on?1:0)})</button></article>`}).join('')}
+$('#feed').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(!b)return;const id=b.dataset.end;S.endorsed[id]=!S.endorsed[id];save();renderIncidents()});
+$('#iForm').addEventListener('submit',e=>{e.preventDefault();const msg=$('#iMsg').value.trim();if(!msg){toast('Your statement is empty. Even Gary writes something.');$('#iMsg').focus();return}
+S.posts.unshift({id:'u'+Date.now(),eq:$('#iEq').value,when:$('#iWhen').value.trim()||'Just now',msg,n:0});save();renderIncidents();$('#iMsg').value='';$('#iWhen').value='';toast('Report filed. The offender has not been notified, but they will feel it.')});
+
+/* leaderboard */
+function renderLeaders(){const rows=all().map(p=>{const e=p.skills.reduce((a,s)=>a+Number(s[1]),0);return{p,e,b:p.badges.length,score:p.badges.length*100+e}}).sort((a,b)=>b.score-a.score);
+$('#lbTitle').textContent=`${first(rows[0].p)} leads the gym in clout`;
+$('#lbBody').innerHTML=rows.map((r,i)=>`<tr class="${r.p.id===S.meId?'me':''}"><td class="rank" data-l="Rank">${i+1}</td><td data-l="Member"><div class="who">${av(r.p,'')}<div><b>${esc(r.p.name)}${r.p.id===S.meId?' (you)':''}</b><span>${esc(r.p.badges[0]||'No badges yet')}</span></div></div></td><td class="num" data-l="Badges">${r.b}</td><td class="num" data-l="Endorsements">${r.e}</td><td class="num" data-l="Clout score">${r.score.toLocaleString()}</td></tr>`).join('')}
+
+/* me */
+const chips=(name,arr,type='checkbox')=>arr.map(v=>`<label class="chip"><input type="${type}" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
+$('#fGreen').innerHTML=chips('green',GREEN);$('#fRed').innerHTML=chips('red',RED);$('#fBadges').innerHTML=chips('badges',BADGES);
+$('#fOpen').innerHTML=OPEN.map(x=>`<option>${esc(x)}</option>`).join('');$('#fSplit').innerHTML=SPLITS.map(x=>`<option>${esc(x)}</option>`).join('');
+const mode=()=>(document.querySelector('input[name=mode]:checked')||{}).value||'me';
+const checked=n=>$$(`input[name=${n}]:checked`).map(i=>i.value);
+function readForm(){const name=$('#fName').value.trim();return{name:name||'Your Name',headline:$('#fHead').value.trim()||'Aspiring Spotter | Open to Work(outs)',company:$('#fCo').value.trim()||'Your Gym',open:$('#fOpen').value,split:$('#fSplit').value,take:$('#fTake').value.trim()||'Rest days are a scam invented by Big Couch.',green:checked('green'),red:checked('red'),badges:checked('badges')}}
+const build=(f,id)=>({...f,id,loc:'Main floor',custom:true,like:.75,hue:hash(f.name)%360,skills:[['Showing up',1]].concat(f.badges.length?[['Self-promotion',f.badges.length]]:[])});
+function fillForm(p){$('#fName').value=p?p.name:'';$('#fHead').value=p?p.headline:'';$('#fCo').value=p?p.company:'';$('#fOpen').value=p?p.open:OPEN[0];$('#fSplit').value=p?p.split:SPLITS[0];$('#fTake').value=p?p.take:'';
+[['green',GREEN],['red',RED],['badges',BADGES]].forEach(([n])=>$$(`input[name=${n}]`).forEach(i=>i.checked=!!(p&&p[n].includes(i.value))))}
+function updatePreview(){$('#preview').innerHTML=card(build(readForm(),'preview'));$('#fSave').textContent=mode()==='me'?(me()?'Save changes':'Publish my profile'):'Add to swipe deck'}
+$('#pForm').addEventListener('input',updatePreview);
+$$('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{fillForm(mode()==='me'?me():null);updatePreview()}));
+$('#pForm').addEventListener('submit',e=>{e.preventDefault();if(!$('#fName').value.trim()){toast('Add a name first. Even Big Steve has a name.');$('#fName').focus();return}const f=readForm();
+if(mode()==='me'){const m=me();if(m){const i=S.custom.indexOf(m);S.custom[i]=build(f,m.id)}else{const p=build(f,'u'+Date.now());S.custom.push(p);S.meId=p.id}toast('Profile published. Gary has already viewed it.')}
+else{const p=build(f,'u'+Date.now());S.custom.push(p);fillForm(null);toast(`${first(p)} has been added to the swipe deck.`)}
+save();renderAll();updatePreview()});
+function renderMeList(){$('#myList').innerHTML=S.custom.length?S.custom.map(p=>`<div class="box row">${av(p,'avs')}<div><h3>${esc(p.name)}${p.id===S.meId?' (you)':''}</h3><p>${esc(p.headline)}</p></div><button class="btn s d" data-del="${esc(p.id)}">Remove</button></div>`).join(''):`<div class="box emptyrow">No custom profiles yet.</div>`}
+$('#myList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;S.custom=S.custom.filter(p=>p.id!==id);if(S.meId===id){S.meId=null;if(mode()==='me')fillForm(null)}delete S.dec[id];S.hist=S.hist.filter(x=>x!==id);S.matches=S.matches.filter(m=>m.id!==id);save();renderAll();updatePreview();toast('Profile removed.')});
+$('#resetAll').addEventListener('click',()=>openModal(`<p class="kick nm">Careful</p><h2>Reset all Fitder data?</h2><p>This clears your profiles, swipes, connections, nemeses and incident reports in this browser.</p><div class="dbtns"><button class="btn d" data-act="reset">Reset everything</button><button class="btn o" data-act="close">Cancel</button></div>`));
+
+/* routing */
+const VIEWS=['deck','network','incidents','leaderboard','me'];let cur='deck';
+function route(){const h=location.hash.slice(1);cur=VIEWS.includes(h)?h:'deck';VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===cur));$$('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+document.addEventListener('keydown',e=>{if(!ov.hidden){if(e.key==='Escape')closeModal();return}if(cur!=='deck')return;const t=document.activeElement&&document.activeElement.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t||''))return;
+if(e.key==='ArrowRight')decide('spot');else if(e.key==='ArrowLeft')decide('nope');else if(e.key==='ArrowDown'){e.preventDefault();decide('nemesis')}else if(e.key==='u'||e.key==='U')undo()});
+
+function renderAll(){renderDeck();renderSide();renderNetwork();renderIncidents();renderLeaders();renderMeList()}
+fillForm(me());renderAll();updatePreview();route();
+}
+</script>
+</body>
+</html>
